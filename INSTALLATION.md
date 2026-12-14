@@ -56,7 +56,8 @@ rules:
     renew_at: "20:01"
     max_cost_per_ticket: 0   # 0 = n'achète que si c'est gratuit
     window:
-      from: "20:00"          # ne rien prendre avant cette heure
+      from: "20:00"          # ne rien renouveler avant cette heure
+                             # (sans aucun ticket, on en prend un quand même)
       to: "09:00"
 ```
 

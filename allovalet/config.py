@@ -53,6 +53,10 @@ class Rule:
     toutes_zones: bool = False
     max_cost_per_ticket: float | None = None
     renew_margin_minutes: int | None = None
+    # Hors créneau, prendre quand même un ticket si la voiture n'en a **aucun**.
+    # Le créneau empêche de renouveler trop tôt un ticket qui court encore ; il
+    # ne doit pas laisser la voiture découverte en pleine journée.
+    secours: bool = True
 
     @classmethod
     def parse(cls, data: dict, index: int) -> "Rule":
@@ -89,6 +93,7 @@ class Rule:
             renew_margin_minutes=(
                 int(data["renew_margin_minutes"]) if data.get("renew_margin_minutes") else None
             ),
+            secours=bool(data.get("secours", True)),
         )
         if rule.duration_minutes <= 0:
             raise ConfigError(f"règle « {rule.name} » : `duration` doit être positive")

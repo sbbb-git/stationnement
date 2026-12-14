@@ -146,6 +146,13 @@ class Runner:
                     f"{self._local(active.expiry)}",
                     session=active,
                 )
+            if rule.secours:
+                # Le créneau dit quand *renouveler*, pas quand laisser un trou.
+                # Le 01/12/2026, GitHub n'a lancé aucun passage de 11h24 au
+                # lendemain 11h12 : le relais du soir n'a pas eu lieu, et le
+                # passage de 11h12 a vu « aucun ticket »… puis s'est abstenu,
+                # en vert. Toute la journée payante du 02/12 est restée à nu.
+                return self._take_ticket(rule, "aucun ticket en cours (secours hors créneau)")
             return RuleResult(rule.name, SKIPPED, f"hors créneau ({rule.window.describe()})")
 
         reason = self._why_act(rule, active, now_local)

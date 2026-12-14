@@ -2,8 +2,8 @@
 
 Un ticket **Handi toujours en cours** dans deux secteurs de Paris : celui du
 **75008** et celui du **75016**. Relais **à 20h05 pile** chaque soir, rien
-avant 20h00, rattrapage pendant la nuit si un trou apparaît, et **repli sur la
-zone voisine** si la zone voulue refuse.
+avant 20h00 tant qu'un ticket court, rattrapage à toute heure si la voiture se
+retrouve sans ticket, et **repli sur la zone voisine** si la zone voulue refuse.
 
 Construit sur le modèle d'[AlloValet](https://allovalet.com/), pour un usage
 strictement personnel.
@@ -99,7 +99,7 @@ Un ticket n'est déclaré pris que lorsqu'il a été **relu depuis le serveur**.
 
 À chaque passage, une seule question : **faut-il un ticket ?**
 
-Rien ne se prend **avant 20h00** : c'est la seule heure où un ticket finit
+Aucun **renouvellement** avant 20h00 : c'est la seule heure où un ticket finit
 vraiment, et un ticket pris dans la journée s'arrêterait au même 20h00.
 
 | Situation (entre 20h00 et 09h00) | Décision |
@@ -107,7 +107,18 @@ vraiment, et un ticket pris dans la journée s'arrêterait au même 20h00.
 | Aucun ticket dans le secteur | on en prend un **immédiatement** |
 | Le ticket expire dans moins de 25 min | on le reprend **avant** le trou |
 | Il est 20h01 passé et le ticket ne tient pas jusqu'à demain 20h01 | rendez-vous quotidien |
-| Entre 09h00 et 20h00 | rien |
+| Entre 09h00 et 20h00, un ticket court | rien — il sera relayé à 20h05 |
+| Entre 09h00 et 20h00, **aucun ticket** | on en prend un **immédiatement** (secours) |
+
+Le secours existe depuis la panne du 02/12/2026. Le 01/12, GitHub n'a lancé
+**aucun** passage de 11h24 au lendemain 11h12 — ni stationnement, ni veille :
+le relais du soir n'a donc pas eu lieu. Le passage de 11h12 a bien vu la
+voiture sans ticket, mais « rien avant 20h » l'a fait s'abstenir, **en vert** ;
+la veille, voyant un passage réussi, n'a rien signalé. Toute la journée payante
+du 02/12 est restée sans ticket, jusqu'au relais de 20h05. Désormais un passage
+vert veut dire « couvert » : à toute heure, sans ticket, un passage en prend un
+ou échoue (et l'alerte s'ouvre). `secours: false` sur une règle rétablit
+l'ancien comportement.
 
 « Un ticket » veut dire : sur **n'importe quelle zone du secteur**, pas
 seulement la zone préférée.
@@ -335,7 +346,7 @@ Une règle peut aussi porter `window` (jours et heures d'activité) et `stall`.
 pip install -r requirements-dev.txt && python -m pytest tests -q
 ```
 
-160 tests, sans réseau. Un faux serveur GraphQL rejoue le moteur réel :
+163 tests, sans réseau. Un faux serveur GraphQL rejoue le moteur réel :
 connexion, jeton périmé, tarifs, devis, achat via `quoteId`, renouvellement,
 vérification, achat fantôme, introspection et élagage des champs inconnus —
 le faux serveur rejette tout champ hors schéma, comme le vrai.
@@ -382,6 +393,10 @@ soirs sur dix ; les autres, le relais tombe au premier créneau honoré après
 extérieur à GitHub — un service de cron gratuit qui appelle chaque soir
 l'API `workflow_dispatch` avec un jeton limité à ce dépôt. Rien à coder de
 plus côté projet ; un compte et un jeton à créer.
+
+C'est aussi la seule parade à une **panne du planificateur de GitHub** comme
+celle du 01/12/2026 (aucun passage pendant 24 h) : le secours rattrape au
+premier passage qui revient, mais si GitHub ne lance rien, rien ne tourne.
 
 ---
 
