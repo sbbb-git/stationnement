@@ -120,6 +120,15 @@ vert veut dire « couvert » : à toute heure, sans ticket, un passage en prend 
 ou échoue (et l'alerte s'ouvre). `secours: false` sur une règle rétablit
 l'ancien comportement.
 
+**Une vérification chaque matin avant 9h**, en double :
+
+- trois passages GitHub de plus, à 5h35, 6h35 et 7h35 l'hiver (une heure plus
+  tard l'été) ;
+- et, parce que GitHub peut ne rien lancer du tout pendant 24 h, une tâche
+  programmée **hors de GitHub** (côté Claude) qui déclenche un passage à
+  6h40 du lundi au samedi. Si le relais de la veille a manqué, le ticket est
+  pris avant 9h00.
+
 « Un ticket » veut dire : sur **n'importe quelle zone du secteur**, pas
 seulement la zone préférée.
 
@@ -346,7 +355,7 @@ Une règle peut aussi porter `window` (jours et heures d'activité) et `stall`.
 pip install -r requirements-dev.txt && python -m pytest tests -q
 ```
 
-163 tests, sans réseau. Un faux serveur GraphQL rejoue le moteur réel :
+164 tests, sans réseau. Un faux serveur GraphQL rejoue le moteur réel :
 connexion, jeton périmé, tarifs, devis, achat via `quoteId`, renouvellement,
 vérification, achat fantôme, introspection et élagage des champs inconnus —
 le faux serveur rejette tout champ hors schéma, comme le vrai.

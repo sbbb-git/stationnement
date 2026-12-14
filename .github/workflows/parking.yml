@@ -14,6 +14,13 @@ on:
     # connexions rapprochées finissaient par se faire filtrer par PayByPhone.
     # 17h-20h UTC couvre 19h-22h Paris l'été et 18h-21h l'hiver.
     - cron: "5,15,25,35,45,55 17-20 * * *"
+    # Le matin, avant 9h00 : si le relais du soir n'a pas eu lieu, c'est la
+    # dernière chance avant la journée payante. Le 02/12/2026, aucun passage
+    # entre la veille 11h24 et 11h12 : PV à 9h. Un passage ici prend le ticket
+    # manquant (le créneau 20h→9h est encore ouvert). 4h-6h UTC = 5h35-7h35
+    # Paris l'hiver, 6h35-8h35 l'été. Doublé par une vérification extérieure
+    # à GitHub, à 6h40 — voir le README.
+    - cron: "35 4-6 * * *"
   # Chaque correction poussée sur main déclenche un passage réel : c'est ce qui
   # permet de vérifier une modification sans attendre le prochain créneau —
   # et le seul recours quand GitHub cesse d'honorer les créneaux programmés,

@@ -239,6 +239,14 @@ def test_le_relais_est_dense_apres_20h():
         assert len(proches) >= 6, f"{saison} : {sorted(proches)}"
 
 
+def test_des_passages_le_matin_avant_la_journee_payante():
+    """Le PV du 02/12/2026 est tombé à 9h : le relais de la veille n'avait pas
+    eu lieu, et rien n'avait tourné le matin pour le rattraper."""
+    for mois, saison in ((7, "été"), (1, "hiver")):
+        matin = [h for h in _heures_paris(mois) if "05:00" <= h <= "08:45"]
+        assert len(matin) >= 4, f"{saison} : {sorted(matin)}"
+
+
 def test_pas_trop_de_passages_rapproches():
     """Deux échecs ont la même cause : trop de déclenchements. Ils se sont
     annulés les uns les autres dans la file d'attente le 06/08, et PayByPhone
